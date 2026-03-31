@@ -65,17 +65,23 @@ class Revoice extends EventEmitter {
 	}
 
   async login(data, config) {
-    if (!data.email) return this.api = new API({
+    let apiConfig = {
       baseURL: "https://stoat.chat/api",
       ...config,
-      authentication: { revolt: data }
-    });
+	}
+	
+	if (!data.email) {
+		return this.api = new API({
+			...apiConfig,
+      		authentication: { revolt: data }
+		})
+    }
 
-    this.api = new API();
+    this.api = new API(apiConfig);
     const d = await this.api.post("/auth/session/login", data);
     if (d.result != "Success") throw "MFA not implemented or login not successfull!";
     this.session = d;
-    this.connect(config);
+    this.connect(apiConfig);
   }
 	async connect(config) {
 		this.api = new API({
